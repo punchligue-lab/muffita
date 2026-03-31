@@ -1,0 +1,1145 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Mufa — Le jeu de cartes du foot</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080810;--s1:#0f0f1c;--s2:#161628;--s3:#1e1e38;
+  --accent:#e8b84a;--accent2:#f5d070;--mufa:#c43048;--mufa2:#e85068;
+  --green:#22c55e;--blue:#3b82f6;--purple:#a855f7;
+  --text:#f0eff8;--muted:#6b6b8a;--border:rgba(255,255,255,.07);
+  --r-commune:#6b7280;--r-rare:#3b82f6;--r-epique:#a855f7;
+  --r-legendaire:#e8b84a;--r-divin:#ff6b35;
+  --radius:10px;--trs:.2s ease;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;font-size:15px;line-height:1.5}
+button{font-family:'Outfit',sans-serif;cursor:pointer}
+input{font-family:'Outfit',sans-serif}
+a{color:var(--accent);text-decoration:none}
+
+/* ── UTILS ── */
+.hidden{display:none!important}
+.page{display:none;min-height:calc(100vh - 58px);padding-top:58px}
+.page.active{display:block}
+.container{max-width:1080px;margin:0 auto;padding:0 1.5rem}
+.section{padding:4rem 0}
+.label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* ── NAV ── */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;height:58px;background:rgba(8,8,16,.94);border-bottom:1px solid var(--border);backdrop-filter:blur(12px);display:flex;align-items:center;padding:0 1.5rem;gap:2rem}
+.nav-brand{font-size:1.15rem;font-weight:700;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:.4rem}
+.nav-brand .dot{color:var(--mufa)}
+.nav-links{display:flex;gap:.25rem;flex:1}
+.nav-link{padding:.35rem .75rem;font-size:.82rem;font-weight:500;color:var(--muted);border:none;background:none;border-radius:6px;transition:all var(--trs)}
+.nav-link:hover,.nav-link.active{color:var(--text);background:var(--s2)}
+.nav-right{display:flex;align-items:center;gap:.5rem;margin-left:auto}
+.btn-sm{padding:.38rem .9rem;border-radius:7px;font-size:.8rem;font-weight:600;border:none;transition:all var(--trs)}
+.btn-outline{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-outline:hover{border-color:rgba(255,255,255,.2);color:var(--text)}
+.btn-accent{background:var(--accent);color:#08080f;font-weight:700}
+.btn-accent:hover{background:var(--accent2)}
+.btn-danger{background:var(--mufa);color:#fff}
+.btn-danger:hover{background:var(--mufa2)}
+.nav-user{display:flex;align-items:center;gap:.5rem;font-size:.82rem;font-weight:500;color:var(--text)}
+.nav-avatar{width:30px;height:30px;border-radius:50%;background:var(--s3);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:var(--accent)}
+
+/* ── LANDING ── */
+.hero{padding:7rem 1.5rem 5rem;text-align:center;position:relative;overflow:hidden;max-width:760px;margin:0 auto}
+.hero::before{content:'';position:absolute;top:20%;left:50%;transform:translateX(-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(196,48,72,.12) 0%,transparent 70%);pointer-events:none;z-index:0}
+.hero>*{position:relative;z-index:1}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;font-size:.75rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);background:rgba(232,184,74,.08);border:1px solid rgba(232,184,74,.2);border-radius:20px;padding:.3rem .9rem;margin-bottom:1.5rem}
+.hero-title{font-size:clamp(2.8rem,7vw,5.5rem);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin-bottom:1rem}
+.hero-title em{font-style:normal;color:var(--mufa)}
+.hero-sub{font-size:1.05rem;color:var(--muted);max-width:480px;margin:0 auto 2rem;font-weight:400}
+.hero-btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.btn-lg{padding:.7rem 1.75rem;border-radius:9px;font-size:.92rem;font-weight:600;border:none;transition:all var(--trs)}
+.btn-lg-accent{background:var(--accent);color:#08080f}
+.btn-lg-accent:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-lg-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.btn-lg-ghost:hover{border-color:rgba(255,255,255,.2);color:var(--text)}
+
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin:4rem 0}
+.feature{background:var(--s1);padding:2rem;transition:background var(--trs)}
+.feature:hover{background:var(--s2)}
+.feature-icon{font-size:1.5rem;margin-bottom:.75rem}
+.feature-title{font-size:.95rem;font-weight:600;margin-bottom:.4rem}
+.feature-desc{font-size:.82rem;color:var(--muted);line-height:1.6}
+
+/* ── AUTH FORMS ── */
+.auth-wrap{max-width:420px;margin:0 auto;padding:3rem 1.5rem}
+.auth-header{text-align:center;margin-bottom:2rem}
+.auth-title{font-size:1.6rem;font-weight:700;letter-spacing:-.01em;margin-bottom:.3rem}
+.auth-sub{font-size:.85rem;color:var(--muted)}
+.auth-card{background:var(--s1);border:1px solid var(--border);border-radius:12px;padding:2rem}
+.form-group{margin-bottom:1.1rem}
+.form-label{display:block;font-size:.78rem;font-weight:600;color:var(--muted);margin-bottom:.4rem;letter-spacing:.04em;text-transform:uppercase}
+.form-input{width:100%;padding:.62rem .9rem;background:var(--s2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:.9rem;outline:none;transition:border-color var(--trs)}
+.form-input:focus{border-color:rgba(232,184,74,.4)}
+.form-input::placeholder{color:var(--muted)}
+.form-submit{width:100%;padding:.7rem;background:var(--accent);border:none;border-radius:8px;color:#08080f;font-size:.92rem;font-weight:700;margin-top:.5rem;transition:all var(--trs)}
+.form-submit:hover{background:var(--accent2)}
+.form-footer{text-align:center;font-size:.8rem;color:var(--muted);margin-top:1.1rem}
+.form-footer a{color:var(--accent);font-weight:600}
+.form-error{background:rgba(196,48,72,.1);border:1px solid rgba(196,48,72,.3);color:var(--mufa2);font-size:.8rem;border-radius:7px;padding:.5rem .75rem;margin-bottom:1rem}
+.gift-note{display:flex;align-items:center;gap:.5rem;font-size:.78rem;color:var(--muted);background:var(--s2);border-radius:7px;padding:.5rem .75rem;margin-top:.875rem}
+
+/* ── DASHBOARD ── */
+.dash-layout{display:grid;grid-template-columns:1fr 300px;gap:1.5rem;padding:1.5rem 0 3rem}
+.dash-left{}
+.dash-right{}
+
+.gameweek-banner{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem}
+.gw-info{}
+.gw-tag{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.2rem}
+.gw-name{font-size:1rem;font-weight:600}
+.gw-sub{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+.gw-right{display:flex;align-items:center;gap.75rem}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--mufa);box-shadow:0 0 8px var(--mufa);animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.live-badge{display:flex;align-items:center;gap:.4rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mufa)}
+.countdown{font-size:1.6rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:var(--text)}
+
+.match-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:1.5rem}
+.match-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.match-title{font-size:.78rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.match-live{font-size:.68rem;font-weight:700;color:var(--green);display:flex;align-items:center;gap:.3rem}
+.match-live::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 1.2s infinite}
+.match-body{display:flex;align-items:center;justify-content:center;gap:1.5rem}
+.match-team{text-align:center;flex:1}
+.match-flag{font-size:2rem;margin-bottom:.3rem}
+.match-team-name{font-size:.85rem;font-weight:600}
+.match-score{font-size:3rem;font-weight:700;letter-spacing:-.03em;min-width:90px;text-align:center;line-height:1}
+.match-minute{font-size:.72rem;color:var(--muted);text-align:center;margin-top:.25rem}
+
+.events-list{margin-top:1.25rem;max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:.4rem}
+.event-item{display:flex;align-items:center;gap:.6rem;padding:.4rem .6rem;border-radius:7px;font-size:.8rem;animation:slideIn .3s ease}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+.event-item.goal{background:rgba(34,197,94,.08);border-left:2px solid var(--green)}
+.event-item.card-y{background:rgba(250,204,21,.08);border-left:2px solid #facc15}
+.event-item.card-r{background:rgba(196,48,72,.08);border-left:2px solid var(--mufa)}
+.event-item.info{background:var(--s2);border-left:2px solid var(--s3)}
+.event-item.card-trigger{background:rgba(232,184,74,.08);border-left:2px solid var(--accent)}
+.event-min{font-size:.68rem;font-weight:700;color:var(--muted);min-width:28px}
+.event-text{flex:1;color:var(--text)}
+.event-pts{font-size:.72rem;font-weight:700;color:var(--green)}
+
+.play-btn{width:100%;padding:.65rem;background:var(--mufa);border:none;border-radius:8px;color:#fff;font-size:.88rem;font-weight:700;margin-top:1rem;transition:all var(--trs)}
+.play-btn:hover{background:var(--mufa2)}
+.play-btn:disabled{background:var(--s3);color:var(--muted);cursor:not-allowed}
+
+.deck-section{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem}
+.section-title{font-size:.9rem;font-weight:600}
+.section-meta{font-size:.75rem;color:var(--muted)}
+.deck-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem}
+.deck-slot{aspect-ratio:.67;background:var(--s2);border:1.5px dashed rgba(255,255,255,.1);border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:all var(--trs);font-size:.68rem;color:var(--muted);font-weight:500;text-align:center;padding:4px;position:relative;overflow:hidden}
+.deck-slot:hover{border-color:rgba(232,184,74,.4);color:var(--accent)}
+.deck-slot.filled{border-style:solid;border-color:transparent;padding:0}
+.deck-slot.filled img,.deck-slot.filled .slot-emoji{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2rem}
+.slot-pts{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.8);font-size:.6rem;font-weight:700;color:var(--accent);text-align:center;padding:2px}
+.slot-add{font-size:1.2rem}
+.slot-txt{font-size:.6rem}
+
+/* Sidebar */
+.sidebar-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem}
+.sidebar-card-title{font-size:.78rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.pts-big{font-size:3rem;font-weight:700;letter-spacing:-.03em;line-height:1;color:var(--text)}
+.pts-label{font-size:.75rem;color:var(--muted);margin-top:.2rem}
+.pts-rank{font-size:.82rem;color:var(--muted);margin-top:.5rem}
+.pts-rank strong{color:var(--text)}
+
+.lb-mini{}
+.lb-row{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.lb-row:last-child{border:none}
+.lb-rank{font-size:.72rem;font-weight:700;color:var(--muted);min-width:20px;text-align:right}
+.lb-name{flex:1;font-weight:500}
+.lb-pts-mini{font-size:.78rem;font-weight:700;color:var(--accent)}
+.lb-you{color:var(--accent)}
+
+/* ── CARDS PAGE ── */
+.cards-header{padding:2rem 0 1.5rem;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.cards-title{font-size:1.3rem;font-weight:700;letter-spacing:-.01em}
+.filters-row{display:flex;gap:.4rem;flex-wrap:wrap}
+.filter-btn{padding:.3rem .75rem;border-radius:20px;font-size:.75rem;font-weight:600;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all var(--trs)}
+.filter-btn:hover,.filter-btn.on{border-color:var(--accent);color:var(--accent);background:rgba(232,184,74,.08)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:1rem;margin-bottom:3rem}
+
+.game-card{background:var(--s1);border-radius:10px;overflow:hidden;cursor:pointer;transition:transform .2s,border-color .2s;border:1.5px solid var(--s2)}
+.game-card:hover{transform:translateY(-4px)}
+.game-card[data-r=rare]{border-color:rgba(59,130,246,.35)}
+.game-card[data-r=epique]{border-color:rgba(168,85,247,.35)}
+.game-card[data-r=legendaire]{border-color:rgba(232,184,74,.35)}
+.game-card[data-r=divin]{border-color:rgba(255,107,53,.35)}
+.card-img{width:100%;aspect-ratio:.67;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:3.5rem;position:relative}
+.card-rarity-bar{height:3px;width:100%}
+.card-info{padding:.6rem .75rem}
+.card-name-text{font-size:.8rem;font-weight:600;margin-bottom:.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card-power-preview{font-size:.68rem;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rarity-badge{display:inline-flex;align-items:center;gap:.25rem;font-size:.62rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:.2rem .5rem;border-radius:4px;margin-bottom:.3rem}
+.rb-commune{background:rgba(107,114,128,.15);color:#9ca3af}
+.rb-rare{background:rgba(59,130,246,.15);color:#60a5fa}
+.rb-epique{background:rgba(168,85,247,.15);color:#c084fc}
+.rb-legendaire{background:rgba(232,184,74,.15);color:var(--accent)}
+.rb-divin{background:rgba(255,107,53,.15);color:#ff8c5a}
+
+/* Locked overlay */
+.locked-overlay{position:absolute;inset:0;background:rgba(8,8,16,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;backdrop-filter:blur(3px)}
+.locked-icon{font-size:1.5rem;opacity:.6}
+.locked-text{font-size:.65rem;font-weight:600;color:var(--muted);letter-spacing:.05em}
+
+/* ── SHOP ── */
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.25rem;margin:1.5rem 0 3rem}
+.shop-pack{background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;text-align:center;transition:all var(--trs);position:relative}
+.shop-pack:hover{border-color:rgba(232,184,74,.3);transform:translateY(-3px)}
+.shop-pack.featured{border-color:rgba(232,184,74,.4)}
+.shop-popular{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--accent);color:#08080f;font-size:.62rem;font-weight:700;padding:.2rem .8rem;border-radius:10px;letter-spacing:.06em;white-space:nowrap}
+.pack-ico{font-size:2.5rem;margin-bottom:.875rem}
+.pack-title{font-size:1rem;font-weight:700;margin-bottom:.25rem}
+.pack-price-text{font-size:1.75rem;font-weight:700;color:var(--accent);margin:.3rem 0}
+.pack-desc{font-size:.78rem;color:var(--muted);line-height:1.65;margin-bottom:1.25rem}
+.pack-cta{width:100%;padding:.6rem;border-radius:8px;font-size:.84rem;font-weight:700;border:none;transition:all var(--trs)}
+.pack-cta-gold{background:var(--accent);color:#08080f}
+.pack-cta-gold:hover{background:var(--accent2)}
+.pack-cta-ghost{background:transparent;border:1px solid var(--border);color:var(--muted)}
+.pack-cta-ghost:hover{border-color:rgba(255,255,255,.2);color:var(--text)}
+
+/* ── PACK OPENER ── */
+.pack-overlay{display:none;position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.95);flex-direction:column;align-items:center;justify-content:center;gap:2rem}
+.pack-overlay.open{display:flex}
+.pack-stage-open{display:flex;flex-direction:column;align-items:center;gap:1rem}
+.pack-box-big{width:140px;height:200px;background:var(--s2);border:2px solid var(--accent);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:3.5rem;cursor:pointer;transition:transform .2s;animation:packGlow 2s infinite}
+@keyframes packGlow{0%,100%{box-shadow:0 0 0 0 rgba(232,184,74,0)}50%{box-shadow:0 0 20px 4px rgba(232,184,74,.25)}}
+.pack-box-big:hover{transform:scale(1.05)}
+.pack-tap-hint{font-size:.8rem;color:var(--muted);font-weight:500}
+.pack-reveal{display:none;flex-direction:column;align-items:center;gap:1.5rem}
+.pack-cards-row{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center}
+.pack-result-card{width:100px;border-radius:9px;overflow:hidden;background:var(--s1);border:1.5px solid var(--s2);opacity:0;transform:scale(.5) rotateY(90deg);transition:all .45s}
+.pack-result-card.revealed{opacity:1;transform:scale(1) rotateY(0)}
+.pack-result-card[data-r=rare]{border-color:rgba(59,130,246,.5)}
+.pack-result-card[data-r=epique]{border-color:rgba(168,85,247,.5)}
+.pack-result-card[data-r=legendaire]{border-color:rgba(232,184,74,.5)}
+.pack-result-card[data-r=divin]{border-color:rgba(255,107,53,.5)}
+.prc-img{width:100%;aspect-ratio:.67;background:var(--s2);display:flex;align-items:center;justify-content:center;font-size:2.5rem}
+.prc-name{font-size:.62rem;font-weight:600;padding:.3rem .4rem;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pack-close{padding:.5rem 1.5rem;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:.8rem;font-weight:600;transition:all var(--trs)}
+.pack-close:hover{border-color:rgba(255,255,255,.2);color:var(--text)}
+.pack-result-msg{font-size:.9rem;font-weight:600;color:var(--accent)}
+
+/* ── CARD DETAIL MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:2rem;max-width:360px;width:100%;margin:1rem;position:relative;animation:fadeUp .25s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.modal-close{position:absolute;top:.875rem;right:1rem;background:none;border:none;color:var(--muted);font-size:1.1rem;padding:.25rem}
+.modal-close:hover{color:var(--text)}
+.modal-card-img{width:100%;aspect-ratio:.67;background:var(--s2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:5rem;margin-bottom:1.25rem;overflow:hidden}
+.modal-card-name{font-size:1.15rem;font-weight:700;margin-bottom:.15rem}
+.modal-card-type{font-size:.75rem;color:var(--muted);margin-bottom:.875rem}
+.modal-power{background:var(--s2);border-radius:8px;padding:1rem;font-size:.82rem;line-height:1.65;border-left:3px solid var(--accent);margin-bottom:.875rem}
+.modal-stats{display:flex;gap:.6rem}
+.modal-stat{flex:1;background:var(--s2);border-radius:7px;padding:.65rem;text-align:center}
+.modal-stat-val{font-size:1.2rem;font-weight:700;color:var(--accent)}
+.modal-stat-label{font-size:.62rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+
+/* ── LEADERBOARD ── */
+.lb-table{width:100%;border-collapse:collapse;margin-top:1rem}
+.lb-table th{text-align:left;padding:.5rem 1rem;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+.lb-table td{padding:.7rem 1rem;border-bottom:1px solid rgba(255,255,255,.04);font-size:.85rem}
+.lb-table tr:hover td{background:var(--s1)}
+.lb-rank-cell{font-size:.82rem;font-weight:700;color:var(--muted);width:36px}
+.rank-1{color:#f0d070}.rank-2{color:#c0c0c0}.rank-3{color:#cd7f32}
+.lb-pts-cell{font-weight:700;color:var(--accent);text-align:right}
+.lb-deck-mini{display:flex;gap:3px}
+.ldc{width:18px;height:26px;border-radius:3px;background:var(--s2);border:1px solid var(--s3);font-size:.55rem;display:flex;align-items:center;justify-content:center}
+.ldc.r{border-color:rgba(59,130,246,.4)}
+.ldc.e{border-color:rgba(168,85,247,.4)}
+.ldc.l{border-color:rgba(232,184,74,.4)}
+.ldc.d{border-color:rgba(255,107,53,.4)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%);background:var(--s2);border:1px solid var(--border);border-radius:9px;padding:.65rem 1.25rem;font-size:.82rem;font-weight:500;z-index:500;animation:toastIn .3s ease;white-space:nowrap}
+.toast-pts{border-color:rgba(34,197,94,.3);color:var(--green)}
+.toast-info{border-color:rgba(232,184,74,.3);color:var(--accent)}
+.toast-mufa{border-color:rgba(196,48,72,.3);color:var(--mufa2)}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .dash-layout{grid-template-columns:1fr}
+  .deck-grid{grid-template-columns:repeat(5,1fr)}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══ -->
+<nav>
+  <div class="nav-brand" onclick="goPage('landing')">La Mufa <span class="dot">●</span></div>
+  <div class="nav-links" id="nav-links-auth" style="display:none">
+    <button class="nav-link active" onclick="navTo('dashboard',this)">Dashboard</button>
+    <button class="nav-link" onclick="navTo('match',this)">Match Live</button>
+    <button class="nav-link" onclick="navTo('cards',this)">Mes Cartes</button>
+    <button class="nav-link" onclick="navTo('shop',this)">Boutique</button>
+    <button class="nav-link" onclick="navTo('leaderboard',this)">Classement</button>
+  </div>
+  <div class="nav-right">
+    <div id="nav-guest">
+      <button class="btn-sm btn-outline" onclick="goPage('login')">Connexion</button>
+      <button class="btn-sm btn-accent" style="margin-left:.4rem" onclick="goPage('register')">S'inscrire</button>
+    </div>
+    <div id="nav-user" style="display:none;align-items:center;gap:.75rem">
+      <div class="nav-user">
+        <div class="nav-avatar" id="nav-avatar-txt">?</div>
+        <span id="nav-username"></span>
+      </div>
+      <button class="btn-sm btn-outline" onclick="logout()">Quitter</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ PAGE LANDING ═══ -->
+<div class="page active" id="pg-landing">
+  <div class="container">
+    <div class="hero">
+      <div class="hero-eyebrow">🏆 Coupe du Monde 2026</div>
+      <h1 class="hero-title">Le jeu de cartes<br>de la <em>Mufa</em></h1>
+      <p class="hero-sub">Compose ton deck, joue tes cartes, laisse les vrais scores décider. La mufa frappe sans prévenir.</p>
+      <div class="hero-btns">
+        <button class="btn-lg btn-lg-accent" onclick="goPage('register')">Jouer gratuitement</button>
+        <button class="btn-lg btn-lg-ghost" onclick="goPage('login')">J'ai déjà un compte</button>
+      </div>
+    </div>
+    <div class="features">
+      <div class="feature"><div class="feature-icon">⚽</div><div class="feature-title">Calqué sur les vrais matchs</div><div class="feature-desc">Les scores réels activent tes cartes. Strasbourg gagne ? Ta carte OM déclenche son pouvoir.</div></div>
+      <div class="feature"><div class="feature-icon">🃏</div><div class="feature-title">20+ cartes uniques</div><div class="feature-desc">San Scarp, El Loco, Carte Slip... chacune avec son pouvoir absurde et sa rareté.</div></div>
+      <div class="feature"><div class="feature-icon">⚔️</div><div class="feature-title">Tous contre Tous</div><div class="feature-desc">Mode gameweek hebdo ou duel live. Le meilleur deck de la CDM remporte la récompense ultime.</div></div>
+      <div class="feature"><div class="feature-icon">🎁</div><div class="feature-title">Pack gratuit à l'inscription</div><div class="feature-desc">4 cartes offertes dès ton arrivée. Aucune carte bleue requise pour commencer.</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE REGISTER ═══ -->
+<div class="page" id="pg-register">
+  <div class="auth-wrap">
+    <div class="auth-header">
+      <div class="auth-title">Crée ton compte</div>
+      <div class="auth-sub">Pack découverte offert à l'inscription</div>
+    </div>
+    <div class="auth-card">
+      <div class="form-error hidden" id="reg-error"></div>
+      <div class="form-group">
+        <label class="form-label">Pseudo</label>
+        <input type="text" class="form-input" id="reg-pseudo" placeholder="MonPseudo">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="reg-email" placeholder="ton@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" class="form-input" id="reg-pass" placeholder="Minimum 6 caractères">
+      </div>
+      <button class="form-submit" onclick="register()">Créer mon compte — Gratuit</button>
+      <div class="gift-note">🎁 Tu reçois 4 cartes gratuites dès l'inscription</div>
+      <div class="form-footer">Déjà un compte ? <a href="#" onclick="goPage('login');return false">Se connecter</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE LOGIN ═══ -->
+<div class="page" id="pg-login">
+  <div class="auth-wrap">
+    <div class="auth-header">
+      <div class="auth-title">Connexion</div>
+      <div class="auth-sub">Reprends là où tu t'es arrêté</div>
+    </div>
+    <div class="auth-card">
+      <div class="form-error hidden" id="login-error"></div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-input" id="login-email" placeholder="ton@email.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mot de passe</label>
+        <input type="password" class="form-input" id="login-pass" placeholder="••••••••">
+      </div>
+      <button class="form-submit" onclick="login()">Se connecter</button>
+      <div class="form-footer">Pas encore de compte ? <a href="#" onclick="goPage('register');return false">S'inscrire gratuitement</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE DASHBOARD ═══ -->
+<div class="page" id="pg-dashboard">
+  <div class="container">
+    <div class="dash-layout">
+      <div class="dash-left">
+        <div class="gameweek-banner">
+          <div class="gw-info">
+            <div class="gw-tag">Gameweek 14 — CDM 2026</div>
+            <div class="gw-name">Phase de Groupes · Journée 2</div>
+            <div class="gw-sub">Deadline soumission deck</div>
+          </div>
+          <div>
+            <div class="live-badge"><div class="live-dot"></div>En direct</div>
+            <div class="countdown" id="gw-countdown">12:34:08</div>
+          </div>
+        </div>
+
+        <!-- Mini match widget on dashboard -->
+        <div class="match-card">
+          <div class="match-header">
+            <div class="match-title">Match en cours</div>
+            <div class="match-live">En direct</div>
+          </div>
+          <div class="match-body">
+            <div class="match-team">
+              <div class="match-flag">🔵</div>
+              <div class="match-team-name">Strasbourg</div>
+            </div>
+            <div>
+              <div class="match-score" id="dash-score">1 — 2</div>
+              <div class="match-minute" id="dash-minute">67'</div>
+            </div>
+            <div class="match-team">
+              <div class="match-flag">🔴🔵</div>
+              <div class="match-team-name">PSG</div>
+            </div>
+          </div>
+          <button class="play-btn" onclick="navTo('match',null)">Voir le match complet →</button>
+        </div>
+
+        <!-- Deck -->
+        <div class="deck-section">
+          <div class="section-header">
+            <div class="section-title">Mon deck actif</div>
+            <div class="section-meta" id="deck-count-label">0/5 cartes</div>
+          </div>
+          <div class="deck-grid" id="dashboard-deck"></div>
+          <div style="margin-top:.875rem;font-size:.78rem;color:var(--muted)">
+            Clique sur un slot vide → va dans <strong style="color:var(--text)">Mes Cartes</strong> pour composer ton deck
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-right">
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">Mes points — GW14</div>
+          <div class="pts-big" id="my-pts-display">0</div>
+          <div class="pts-label">points cette semaine</div>
+          <div class="pts-rank">Rang <strong id="my-rank">—</strong> / <span id="total-players">247</span></div>
+        </div>
+        <div class="sidebar-card">
+          <div class="sidebar-card-title">Classement Top 5</div>
+          <div class="lb-mini" id="dash-lb"></div>
+        </div>
+        <div class="sidebar-card" style="text-align:center">
+          <div style="font-size:.88rem;font-weight:600;margin-bottom:.3rem">Renforce ton deck</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-bottom:.875rem">Ouvre des packs pour obtenir de meilleures cartes</div>
+          <button class="pack-cta pack-cta-gold" style="width:100%" onclick="navTo('shop',null)">Voir la boutique</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE MATCH LIVE ═══ -->
+<div class="page" id="pg-match">
+  <div class="container" style="padding-top:1.5rem;padding-bottom:3rem">
+    <div style="display:grid;grid-template-columns:1fr 340px;gap:1.5rem">
+      <div>
+        <!-- Score header -->
+        <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.75rem;margin-bottom:1.25rem">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+            <div class="label">Simulation — Strasbourg vs PSG</div>
+            <div class="live-badge" id="match-status-badge"><div class="live-dot"></div>À venir</div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:2rem">
+            <div style="text-align:center;flex:1">
+              <div style="font-size:2.5rem;margin-bottom:.3rem">🔵</div>
+              <div style="font-size:1rem;font-weight:700">Strasbourg</div>
+              <div style="font-size:.72rem;color:var(--muted)">Domicile</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:3.5rem;font-weight:700;letter-spacing:-.03em;min-width:100px;line-height:1" id="live-score">0 — 0</div>
+              <div style="font-size:.8rem;color:var(--muted);margin-top:.25rem" id="live-minute">Pas commencé</div>
+            </div>
+            <div style="text-align:center;flex:1">
+              <div style="font-size:2.5rem;margin-bottom:.3rem">🔴🔵</div>
+              <div style="font-size:1rem;font-weight:700">PSG</div>
+              <div style="font-size:.72rem;color:var(--muted)">Extérieur</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:.75rem;margin-top:1.5rem;justify-content:center;flex-wrap:wrap">
+            <button id="btn-start-match" class="play-btn" style="width:auto;padding:.55rem 1.5rem" onclick="startMatch()">▶ Lancer la simulation</button>
+            <button id="btn-next-event" class="play-btn" style="width:auto;padding:.55rem 1.5rem;display:none;background:var(--s3);color:var(--muted)" onclick="nextEvent()">Prochain événement →</button>
+            <button id="btn-reset-match" style="display:none;width:auto;padding:.55rem 1.5rem" class="btn-sm btn-outline" onclick="resetMatch()">↺ Rejouer</button>
+          </div>
+        </div>
+
+        <!-- Events feed -->
+        <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem">
+          <div style="font-size:.78rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem">Événements du match</div>
+          <div class="events-list" id="events-feed">
+            <div style="text-align:center;color:var(--muted);font-size:.82rem;padding:2rem 0">Lance la simulation pour voir les événements</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My deck in match -->
+      <div>
+        <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;margin-bottom:1rem">
+          <div class="sidebar-card-title">Mon deck actif</div>
+          <div style="display:flex;flex-direction:column;gap:.5rem" id="match-deck-list"></div>
+          <div style="margin-top:.875rem;font-size:.72rem;color:var(--muted);text-align:center" id="match-deck-hint">Compose ton deck dans "Mes Cartes"</div>
+        </div>
+        <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem">
+          <div class="sidebar-card-title">Mes points — ce match</div>
+          <div style="font-size:3rem;font-weight:700;color:var(--text);line-height:1" id="match-pts">0</div>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:.2rem">points accumulés</div>
+          <div style="margin-top:1rem;font-size:.78rem;color:var(--muted);line-height:1.6" id="pts-breakdown"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE CARDS ═══ -->
+<div class="page" id="pg-cards">
+  <div class="container">
+    <div class="cards-header">
+      <div>
+        <div class="label" style="margin-bottom:.3rem">Ma collection</div>
+        <div class="cards-title">Toutes les cartes</div>
+      </div>
+      <div class="filters-row" id="cards-filters">
+        <button class="filter-btn on" onclick="filterCards('all',this)">Toutes</button>
+        <button class="filter-btn" onclick="filterCards('commune',this)">Communes</button>
+        <button class="filter-btn" onclick="filterCards('rare',this)">Rares</button>
+        <button class="filter-btn" onclick="filterCards('epique',this)">Épiques</button>
+        <button class="filter-btn" onclick="filterCards('legendaire',this)">Légendaires</button>
+        <button class="filter-btn" onclick="filterCards('divin',this)">San / Divin</button>
+      </div>
+    </div>
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+</div>
+
+<!-- ═══ PAGE SHOP ═══ -->
+<div class="page" id="pg-shop">
+  <div class="container">
+    <div style="padding:2rem 0 1.5rem">
+      <div class="label" style="margin-bottom:.3rem">Boutique</div>
+      <div class="cards-title">Ouvre des packs</div>
+    </div>
+    <div class="shop-grid">
+      <div class="shop-pack">
+        <div class="pack-ico">🎁</div>
+        <div class="pack-title">Découverte</div>
+        <div class="pack-price-text">0 €</div>
+        <div class="pack-desc">4 cartes gratuites · 1 rare garantie · 1 par compte</div>
+        <button class="pack-cta pack-cta-ghost" onclick="openPackOpener('decouverte')">Réclamer</button>
+      </div>
+      <div class="shop-pack">
+        <div class="pack-ico">📦</div>
+        <div class="pack-title">Standard</div>
+        <div class="pack-price-text">2,99 €</div>
+        <div class="pack-desc">5 cartes · 1 rare minimum · Chance d'épique</div>
+        <button class="pack-cta pack-cta-gold" onclick="openPackOpener('standard')">Acheter</button>
+      </div>
+      <div class="shop-pack featured">
+        <div class="shop-popular">POPULAIRE</div>
+        <div class="pack-ico">🔮</div>
+        <div class="pack-title">Premium</div>
+        <div class="pack-price-text">9,99 €</div>
+        <div class="pack-desc">15 cartes · 2 épiques garanties · Chance légendaire</div>
+        <button class="pack-cta pack-cta-gold" onclick="openPackOpener('premium')">Acheter</button>
+      </div>
+      <div class="shop-pack">
+        <div class="pack-ico">👑</div>
+        <div class="pack-title">Pack San</div>
+        <div class="pack-price-text">24,99 €</div>
+        <div class="pack-desc">20 cartes · 1 San garanti · 3 légendaires min</div>
+        <button class="pack-cta pack-cta-gold" onclick="openPackOpener('san')">Acheter</button>
+      </div>
+    </div>
+    <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;margin-bottom:3rem">
+      <div style="font-size:1.75rem">🔔</div>
+      <div style="flex:1">
+        <div style="font-size:.95rem;font-weight:700;margin-bottom:.2rem">Mufa Club — 4,99 € / mois</div>
+        <div style="font-size:.8rem;color:var(--muted)">2 packs/mois · -20% boutique · Cartes exclusives · Priorité mode live</div>
+      </div>
+      <button class="pack-cta pack-cta-gold" style="white-space:nowrap;padding:.6rem 1.25rem">S'abonner</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE LEADERBOARD ═══ -->
+<div class="page" id="pg-leaderboard">
+  <div class="container" style="padding-bottom:3rem">
+    <div style="padding:2rem 0 1.5rem;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:1rem">
+      <div>
+        <div class="label" style="margin-bottom:.3rem">Gameweek 14 — CDM 2026</div>
+        <div class="cards-title">Classement général</div>
+      </div>
+      <div class="live-badge"><div class="live-dot"></div>En direct</div>
+    </div>
+    <div style="background:var(--s1);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden">
+      <table class="lb-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Joueur</th>
+            <th>Deck</th>
+            <th style="text-align:right">Points</th>
+          </tr>
+        </thead>
+        <tbody id="lb-body"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CARD DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="card-modal">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeCardModal()">✕</button>
+    <div class="modal-card-img" id="modal-img"></div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.2rem">
+      <div class="modal-card-name" id="modal-name"></div>
+      <span class="rarity-badge" id="modal-rarity-badge"></span>
+    </div>
+    <div class="modal-card-type" id="modal-type"></div>
+    <div class="modal-power" id="modal-power"></div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-val" id="modal-pts"></div><div class="modal-stat-label">Pts/sem</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" id="modal-uses">1×</div><div class="modal-stat-label">Usage</div></div>
+      <div class="modal-stat"><div class="modal-stat-val" id="modal-trigger">⚡</div><div class="modal-stat-label">Déclencheur</div></div>
+    </div>
+    <button style="width:100%;margin-top:1rem;padding:.6rem;border-radius:8px;font-size:.85rem;font-weight:700;border:1px solid var(--border);background:transparent;color:var(--muted);transition:all var(--trs)" id="modal-deck-btn" onclick="toggleDeck()">+ Ajouter au deck</button>
+  </div>
+</div>
+
+<!-- ═══ PACK OPENER ═══ -->
+<div class="pack-overlay" id="pack-overlay">
+  <div class="pack-stage-open" id="pack-stage-1">
+    <div style="font-size:.85rem;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase" id="pack-label-name">Pack Standard</div>
+    <div class="pack-box-big" id="pack-box-ico" onclick="revealPack()">📦</div>
+    <div class="pack-tap-hint">Cliquer pour ouvrir</div>
+    <button class="pack-close" onclick="closePack()">Annuler</button>
+  </div>
+  <div class="pack-reveal" id="pack-stage-2">
+    <div class="pack-result-msg" id="pack-msg"></div>
+    <div class="pack-cards-row" id="pack-cards-row"></div>
+    <button class="pack-close" onclick="closePack()">Ajouter à ma collection</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const CARDS_DATA=[
+  {id:1,name:"San Scarp",emoji:"⚜️",rarity:"divin",type:"Divin",power:"Muff toutes les équipes que tu dis qu'elles vont gagner. Protège l'Uruguay en toutes circonstances.",pts:12,trigger:"But adverse",color:"#ff6b35"},
+  {id:2,name:"On Verra",emoji:"🏃",rarity:"rare",type:"Joueur",power:"Ne peut être utilisée qu'une seule fois par jour. Le résultat ? On verra.",pts:4,trigger:"Aléatoire",color:"#3b82f6"},
+  {id:3,name:"Allez Auxerre",emoji:"🔵",rarity:"commune",type:"Club",power:"Carte inutile. 0 GEN, 00 ATK, 00 DEF, 00 PAS. Mais elle existe et tu la mérites.",pts:1,trigger:"Jamais",color:"#6b7280"},
+  {id:4,name:"Quilas",emoji:"🙌",rarity:"epique",type:"Spécial",power:"Annule toutes sortes de muff si jouée dans les 2 minutes après la carte qui l'attaque.",pts:7,trigger:"Anti-Muff",color:"#a855f7"},
+  {id:5,name:"Garde la même énergie",emoji:"🇩🇿",rarity:"commune",type:"Sortilège",power:"Lance une muf qui perdure dans le temps. Utilisable surtout contre Amar.",pts:2,trigger:"Dernier quart",color:"#6b7280"},
+  {id:6,name:"Arda le Magicien",emoji:"🪄",rarity:"rare",type:"Joueur",power:"Te protège contre une équipe européenne. La magie a ses limites géographiques.",pts:5,trigger:"Victoire",color:"#3b82f6"},
+  {id:7,name:"Muff Tout",emoji:"⚡",rarity:"rare",type:"Joueur",power:"Muff tout ce qui bouge. Ne peut être contrée qu'après 18h.",pts:6,trigger:"Carton rouge",color:"#3b82f6"},
+  {id:8,name:"El Low Cost",emoji:"💼",rarity:"legendaire",type:"Entraîneur",power:"Empêche l'équipe adverse de marquer si elle a le Ballon d'Or dans son effectif.",pts:9,trigger:"But annulé",color:"#e8b84a"},
+  {id:9,name:"Carte Slip",emoji:"🩲",rarity:"legendaire",type:"Spécial",power:"Permet de gagner des paris sportifs tout en restant en slip toute la journée.",pts:10,trigger:"Mi-temps",color:"#e8b84a"},
+  {id:10,name:"Carte Chance",emoji:"⭐",rarity:"epique",type:"Protection",power:"Protège de la mufa. Annule toute sorte de mufa. Jouable une fois par jour.",pts:7,trigger:"Égalisation",color:"#a855f7"},
+  {id:11,name:"Amar fait des vidéos",emoji:"📸",rarity:"rare",type:"Sabotage",power:"Enlève 7 pts à tous ses alliés et annule la Protection Anti Muff pour l'Algérie.",pts:4,trigger:"Chaos",color:"#3b82f6"},
+  {id:12,name:"Le Max Power",emoji:"👓",rarity:"legendaire",type:"Malédiction",power:"Ne protège de rien du tout et double la mufa ambiante. Légendairement inutile.",pts:9,trigger:"Toujours",color:"#e8b84a"},
+  {id:13,name:"El Loco",emoji:"🧠",rarity:"legendaire",type:"Entraîneur",power:"Face à une équipe plus forte, permet de battre n'importe quel Top 4 mondial.",pts:10,trigger:"Outsider",color:"#e8b84a"},
+  {id:14,name:"Allez Bordeaux",emoji:"💀",rarity:"epique",type:"Club",power:"Carte Magique 5★. Utilisable depuis les limbes du National 2. Extrêmement rare.",pts:8,trigger:"Chaos",color:"#a855f7"},
+  {id:15,name:"Avis Nesto",emoji:"0️⃣",rarity:"commune",type:"Pénalité",power:"Votre avis ne fait réagir personne. Combo avec Allez Auxerre pour multiplicateur x2.",pts:1,trigger:"Jamais",color:"#6b7280"},
+  {id:16,name:"San Amar",emoji:"☀️",rarity:"divin",type:"Divin",power:"Muff toutes les équipes sauf le Maghreb. Double son pouvoir quand l'Algérie joue.",pts:12,trigger:"But Maghreb",color:"#ff6b35"},
+  {id:17,name:"Hugo Lloris",emoji:"🥅",rarity:"rare",type:"Joueur",power:"If tied, give the opponent a penalty shootout loss. Un classique.",pts:5,trigger:"Nul",color:"#3b82f6"},
+  {id:18,name:"San Diego",emoji:"🙏",rarity:"divin",type:"Divin",power:"Protège des muff contre les équipes sud-américaines, sauf le Brésil. Triple le 6 du mois.",pts:12,trigger:"But Sudamérique",color:"#ff6b35"},
+  {id:19,name:"Sortilège MOUAIS",emoji:"☁️",rarity:"rare",type:"Sortilège",power:"Condamne toute théorie qui dépasse 5 lignes en DM. Envoyé depuis le ciel par Diego.",pts:4,trigger:"Mi-temps",color:"#3b82f6"},
+  {id:20,name:"Carte Anti Mufa",emoji:"🔮",rarity:"epique",type:"Protection",power:"Annule toute mufa ambiante. Les quatre porteurs ont l'air très confiants.",pts:8,trigger:"90e minute",color:"#a855f7"},
+];
+
+const RARITY_ORDER={commune:0,rare:1,epique:2,legendaire:3,divin:4};
+const RARITY_LABELS={commune:"Commune",rare:"Rare",epique:"Épique",legendaire:"Légendaire",divin:"San/Divin"};
+const RARITY_BADGE_CLASS={commune:"rb-commune",rare:"rb-rare",epique:"rb-epique",legendaire:"rb-legendaire",divin:"rb-divin"};
+const RARITY_BAR_COLOR={commune:"#6b7280",rare:"#3b82f6",epique:"#a855f7",legendaire:"#e8b84a",divin:"#ff6b35"};
+
+// ═══ MATCH EVENTS ═══
+const MATCH_EVENTS=[
+  {min:3,type:"info",text:"Coup d'envoi — Strasbourg vs PSG",score:[0,0],cardTrigger:null},
+  {min:12,type:"info",text:"Corner pour Strasbourg, dégagé en catastrophe",score:[0,0],cardTrigger:null},
+  {min:18,type:"card-y",text:"🟨 Carton jaune — Strasbourg (faute milieu)",score:[0,0],cardTrigger:{type:"carton",team:"stras",pts:2,msg:"Muff Tout s'active ! +2 pts"}},
+  {min:23,type:"goal",text:"⚽ BUT ! PSG — Dembélé ouvre le score ! 0–1",score:[0,1],cardTrigger:{type:"but_psg",team:"psg",pts:5,msg:"El Low Cost tente de bloquer... mais le VAR valide. +5 pts San Scarp"}},
+  {min:31,type:"info",text:"PSG contrôle le jeu. Strasbourg sous pression.",score:[0,1],cardTrigger:null},
+  {min:44,type:"goal",text:"⚽ BUT ! Strasbourg — Diallo égalise ! 1–1",score:[1,1],cardTrigger:{type:"egalisation",team:"stras",pts:7,msg:"Carte Chance déclenche l'anti-mufa ! +7 pts"}},
+  {min:45,type:"info",text:"🔔 Mi-temps — Strasbourg 1–1 PSG",score:[1,1],cardTrigger:{type:"mi_temps",team:"both",pts:3,msg:"Carte Slip activée à la mi-temps ! +3 pts bonus"}},
+  {min:54,type:"info",text:"PSG repart fort. Hakimi déborde côté droit.",score:[1,1],cardTrigger:null},
+  {min:67,type:"goal",text:"⚽ BUT ! PSG — Vitinha de l'extérieur ! 1–2",score:[1,2],cardTrigger:{type:"but_psg",team:"psg",pts:5,msg:"San Scarp muff la défense alsacienne. +5 pts"}},
+  {min:74,type:"card-r",text:"🟥 Carton rouge — PSG (protestation VAR)",score:[1,2],cardTrigger:{type:"carton_rouge",team:"psg",pts:8,msg:"Muff Tout + Quilas combo ! +8 pts MASSIVE"}},
+  {min:85,type:"goal",text:"⚽ BUT ! Strasbourg — Mothiba 2–2 ! En infériorité numérique PSG égalise... NON c'est Strasbourg !",score:[2,2],cardTrigger:{type:"egalisation",team:"stras",pts:7,msg:"Hugo Lloris : TIRS AU BUT ? +7 pts si nul final"}},
+  {min:90,type:"card-y",text:"🟨 Arrêt de jeu — 3 minutes",score:[2,2],cardTrigger:null},
+  {min:93,type:"info",text:"🔔 Coup de sifflet final — Strasbourg 2–2 PSG",score:[2,2],cardTrigger:{type:"fin",team:"both",pts:10,msg:"MATCH NUL ! Carte Anti Mufa au max ! +10 pts final"}},
+];
+
+// ═══ LEADERBOARD DATA ═══
+const LB_DATA=[
+  {name:"SanScarpFan",pts:142,deck:["d","l","e","r","r"]},
+  {name:"MuffKing93",pts:138,deck:["l","l","e","e","r"]},
+  {name:"AlgoFoot",pts:127,deck:["d","l","r","r","c"]},
+  {name:"QuilasForever",pts:119,deck:["e","e","r","r","c"]},
+  {name:"NestoHaterX",pts:108,deck:["l","e","e","r","c"]},
+];
+
+// ═══ STATE ═══
+let currentUser=null;
+let matchEventIndex=0;
+let matchRunning=false;
+let matchScore=[0,0];
+let matchPts=0;
+let ptsBreakdown=[];
+let currentCardModal=null;
+let currentPackType="standard";
+
+// ═══ AUTH (localStorage) ═══
+function getUsers(){return JSON.parse(localStorage.getItem("mufa_users")||"{}") }
+function saveUsers(u){localStorage.setItem("mufa_users",JSON.stringify(u))}
+function setSession(user){currentUser=user;localStorage.setItem("mufa_session",JSON.stringify(user))}
+function getSession(){const s=localStorage.getItem("mufa_session");return s?JSON.parse(s):null}
+
+function register(){
+  const pseudo=document.getElementById("reg-pseudo").value.trim();
+  const email=document.getElementById("reg-email").value.trim();
+  const pass=document.getElementById("reg-pass").value;
+  const err=document.getElementById("reg-error");
+  err.classList.add("hidden");
+  if(!pseudo||pseudo.length<2){err.textContent="Pseudo trop court (min 2 caractères)";err.classList.remove("hidden");return}
+  if(!email||!email.includes("@")){err.textContent="Email invalide";err.classList.remove("hidden");return}
+  if(!pass||pass.length<6){err.textContent="Mot de passe trop court (min 6 caractères)";err.classList.remove("hidden");return}
+  const users=getUsers();
+  if(Object.values(users).find(u=>u.email===email)){err.textContent="Cet email est déjà utilisé";err.classList.remove("hidden");return}
+  const starterCards=getStarterPack();
+  const user={pseudo,email,pass,pts:0,collection:starterCards,deck:[],joinedAt:new Date().toISOString()};
+  users[email]=user;
+  saveUsers(users);
+  setSession(user);
+  afterLogin();
+  toast("🎁 Bienvenue "+pseudo+" ! 4 cartes offertes !");
+}
+
+function login(){
+  const email=document.getElementById("login-email").value.trim();
+  const pass=document.getElementById("login-pass").value;
+  const err=document.getElementById("login-error");
+  err.classList.add("hidden");
+  const users=getUsers();
+  const user=users[email];
+  if(!user){err.textContent="Compte introuvable";err.classList.remove("hidden");return}
+  if(user.pass!==pass){err.textContent="Mot de passe incorrect";err.classList.remove("hidden");return}
+  setSession(user);
+  afterLogin();
+  toast("Bienvenue "+user.pseudo+" !");
+}
+
+function logout(){
+  currentUser=null;
+  localStorage.removeItem("mufa_session");
+  resetMatchState();
+  showGuestNav();
+  goPage("landing");
+  toast("À bientôt !");
+}
+
+function afterLogin(){
+  showUserNav();
+  navTo("dashboard",null);
+  renderDashboard();
+  renderCards();
+  renderLB();
+  renderMatchDeck();
+}
+
+function getStarterPack(){
+  const rare=CARDS_DATA.filter(c=>c.rarity==="rare");
+  const commons=CARDS_DATA.filter(c=>c.rarity==="commune");
+  const picked=[];
+  picked.push(rare[Math.floor(Math.random()*rare.length)].id);
+  picked.push(rare[Math.floor(Math.random()*rare.length)].id);
+  while(picked.length<4) picked.push(commons[Math.floor(Math.random()*commons.length)].id);
+  return [...new Set(picked)].slice(0,4);
+}
+
+function saveUser(){
+  if(!currentUser)return;
+  const users=getUsers();
+  users[currentUser.email]=currentUser;
+  saveUsers(users);
+  localStorage.setItem("mufa_session",JSON.stringify(currentUser));
+}
+
+// ═══ NAV ═══
+function showGuestNav(){
+  document.getElementById("nav-guest").style.display="flex";
+  document.getElementById("nav-user").style.display="none";
+  document.getElementById("nav-links-auth").style.display="none";
+}
+function showUserNav(){
+  document.getElementById("nav-guest").style.display="none";
+  document.getElementById("nav-user").style.display="flex";
+  document.getElementById("nav-links-auth").style.display="flex";
+  document.getElementById("nav-username").textContent=currentUser.pseudo;
+  document.getElementById("nav-avatar-txt").textContent=currentUser.pseudo.charAt(0).toUpperCase();
+}
+
+function goPage(pg){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("pg-"+pg).classList.add("active");
+  window.scrollTo(0,0);
+}
+
+function navTo(pg,btn){
+  if(btn){document.querySelectorAll(".nav-link").forEach(b=>b.classList.remove("active"));btn.classList.add("active")}
+  goPage(pg);
+}
+
+// ═══ DASHBOARD ═══
+function renderDashboard(){
+  if(!currentUser)return;
+  document.getElementById("my-pts-display").textContent=currentUser.pts||0;
+  document.getElementById("my-rank").textContent=Math.floor(Math.random()*50)+20;
+  renderDashDeck();
+  renderDashLB();
+}
+
+function renderDashDeck(){
+  const g=document.getElementById("dashboard-deck");
+  g.innerHTML="";
+  for(let i=0;i<5;i++){
+    const cardId=currentUser.deck[i];
+    const card=cardId?CARDS_DATA.find(c=>c.id===cardId):null;
+    const slot=document.createElement("div");
+    slot.className="deck-slot"+(card?" filled":"");
+    if(card){
+      slot.innerHTML=`<div class="slot-emoji" style="background:var(--s2)">${card.emoji}</div><div class="slot-pts">+${card.pts}pts</div>`;
+    } else {
+      slot.innerHTML=`<div class="slot-add">+</div><div class="slot-txt">Ajouter</div>`;
+      slot.onclick=()=>navTo("cards",null);
+    }
+    g.appendChild(slot);
+  }
+  document.getElementById("deck-count-label").textContent=(currentUser.deck.length)+"/5 cartes";
+}
+
+function renderDashLB(){
+  const el=document.getElementById("dash-lb");
+  el.innerHTML="";
+  LB_DATA.slice(0,5).forEach((r,i)=>{
+    el.innerHTML+=`<div class="lb-row"><span class="lb-rank">${i+1}</span><span class="lb-name">${r.name}</span><span class="lb-pts-mini">${r.pts}</span></div>`;
+  });
+}
+
+// ═══ COUNTDOWN ═══
+function startCountdown(){
+  let h=12,m=34,s=8;
+  setInterval(()=>{
+    s--;if(s<0){s=59;m--}if(m<0){m=59;h--}if(h<0)h=23;
+    const el=document.getElementById("gw-countdown");
+    if(el) el.textContent=`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  },1000);
+}
+
+// ═══ MATCH SIMULATION ═══
+function startMatch(){
+  matchEventIndex=0;
+  matchRunning=true;
+  matchScore=[0,0];
+  matchPts=0;
+  ptsBreakdown=[];
+  document.getElementById("events-feed").innerHTML="";
+  document.getElementById("btn-start-match").style.display="none";
+  document.getElementById("btn-next-event").style.display="inline-block";
+  document.getElementById("btn-next-event").style.background="var(--mufa)";
+  document.getElementById("btn-next-event").style.color="#fff";
+  document.getElementById("live-score").textContent="0 — 0";
+  document.getElementById("live-minute").textContent="0'";
+  document.getElementById("match-pts").textContent="0";
+  document.getElementById("pts-breakdown").textContent="";
+  document.getElementById("match-status-badge").innerHTML='<div class="live-dot"></div>En direct';
+  renderMatchDeck();
+}
+
+function nextEvent(){
+  if(matchEventIndex>=MATCH_EVENTS.length){
+    endMatch();return;
+  }
+  const ev=MATCH_EVENTS[matchEventIndex];
+  matchEventIndex++;
+  matchScore=ev.score;
+  document.getElementById("live-score").textContent=matchScore[0]+" — "+matchScore[1];
+  document.getElementById("live-minute").textContent=ev.min+"'";
+  document.getElementById("dash-score").textContent=matchScore[0]+" — "+matchScore[1];
+  document.getElementById("dash-minute").textContent=ev.min+"'";
+
+  const feed=document.getElementById("events-feed");
+  if(feed.querySelector("div[style]")) feed.innerHTML="";
+
+  const item=document.createElement("div");
+  item.className="event-item "+ev.type;
+  item.innerHTML=`<span class="event-min">${ev.min}'</span><span class="event-text">${ev.text}</span>`;
+  feed.prepend(item);
+
+  // Card trigger
+  if(ev.cardTrigger&&currentUser&&currentUser.deck.length>0){
+    const trg=ev.cardTrigger;
+    const gained=trg.pts;
+    matchPts+=gained;
+    ptsBreakdown.push(`+${gained} pts — ${trg.msg}`);
+    if(currentUser)currentUser.pts=(currentUser.pts||0)+gained;
+
+    setTimeout(()=>{
+      const tItem=document.createElement("div");
+      tItem.className="event-item card-trigger";
+      tItem.innerHTML=`<span class="event-min">⚡</span><span class="event-text">${trg.msg}</span><span class="event-pts">+${gained}pts</span>`;
+      feed.prepend(tItem);
+      document.getElementById("match-pts").textContent=matchPts;
+      document.getElementById("pts-breakdown").innerHTML=ptsBreakdown.slice(-4).reverse().map(p=>`<div style="margin-bottom:.2rem;color:var(--green)">✓ ${p}</div>`).join("");
+      toast(`+${gained} pts !`,"toast-pts");
+    },400);
+  }
+
+  if(matchEventIndex>=MATCH_EVENTS.length){
+    document.getElementById("btn-next-event").textContent="Voir le résumé final";
+    document.getElementById("btn-next-event").onclick=endMatch;
+  }
+}
+
+function endMatch(){
+  document.getElementById("btn-next-event").style.display="none";
+  document.getElementById("btn-reset-match").style.display="inline-block";
+  document.getElementById("match-status-badge").innerHTML="🏁 Terminé";
+  document.getElementById("match-status-badge").style.color="var(--muted)";
+  if(currentUser){saveUser();renderDashboard()}
+  const feed=document.getElementById("events-feed");
+  const fin=document.createElement("div");
+  fin.className="event-item card-trigger";
+  fin.style.fontSize=".85rem";fin.style.padding=".6rem";
+  fin.innerHTML=`<span style="flex:1;font-weight:600">Résultat final — Tu as gagné ${matchPts} pts cette semaine !</span>`;
+  feed.prepend(fin);
+  toast("Match terminé ! "+matchPts+" pts gagnés ","toast-pts");
+}
+
+function resetMatch(){
+  document.getElementById("btn-start-match").style.display="inline-block";
+  document.getElementById("btn-next-event").style.display="none";
+  document.getElementById("btn-next-event").textContent="Prochain événement →";
+  document.getElementById("btn-next-event").onclick=nextEvent;
+  document.getElementById("btn-reset-match").style.display="none";
+  document.getElementById("live-score").textContent="0 — 0";
+  document.getElementById("live-minute").textContent="Pas commencé";
+  document.getElementById("match-status-badge").innerHTML='<div class="live-dot"></div>À venir';
+  document.getElementById("events-feed").innerHTML=`<div style="text-align:center;color:var(--muted);font-size:.82rem;padding:2rem 0">Lance la simulation pour voir les événements</div>`;
+  document.getElementById("match-pts").textContent="0";
+  document.getElementById("pts-breakdown").textContent="";
+  matchScore=[0,0];matchEventIndex=0;matchPts=0;ptsBreakdown=[];
+}
+
+function resetMatchState(){matchScore=[0,0];matchEventIndex=0;matchPts=0;ptsBreakdown=[];}
+
+function renderMatchDeck(){
+  const el=document.getElementById("match-deck-list");
+  el.innerHTML="";
+  if(!currentUser||currentUser.deck.length===0){
+    document.getElementById("match-deck-hint").textContent='Compose ton deck dans "Mes Cartes" pour gagner des points';
+    return;
+  }
+  document.getElementById("match-deck-hint").textContent="Tes cartes réagissent aux événements du match";
+  currentUser.deck.forEach(id=>{
+    const card=CARDS_DATA.find(c=>c.id===id);
+    if(!card)return;
+    const row=document.createElement("div");
+    row.style.cssText="display:flex;align-items:center;gap:.6rem;padding:.45rem .5rem;background:var(--s2);border-radius:7px;font-size:.78rem";
+    row.innerHTML=`<span style="font-size:1.1rem">${card.emoji}</span><div style="flex:1"><div style="font-weight:600">${card.name}</div><div style="font-size:.65rem;color:var(--muted)">${card.trigger}</div></div><div style="font-size:.72rem;font-weight:700;color:var(--accent)">+${card.pts}pts</div>`;
+    el.appendChild(row);
+  });
+}
+
+// ═══ CARDS ═══
+function renderCards(){
+  renderCardsGrid("all");
+}
+
+function renderCardsGrid(filter){
+  const grid=document.getElementById("cards-grid");
+  grid.innerHTML="";
+  const filtered=filter==="all"?CARDS_DATA:CARDS_DATA.filter(c=>c.rarity===filter);
+  filtered.forEach(card=>{
+    const owned=currentUser&&currentUser.collection.includes(card.id);
+    const inDeck=currentUser&&currentUser.deck.includes(card.id);
+    const el=document.createElement("div");
+    el.className="game-card";
+    el.dataset.r=card.rarity;
+    el.innerHTML=`
+      <div class="card-img" style="position:relative">
+        <span style="font-size:3.5rem">${card.emoji}</span>
+        ${!owned?`<div class="locked-overlay"><div class="locked-icon">🔒</div><div class="locked-text">Non possédée</div></div>`:""}
+        ${inDeck?`<div style="position:absolute;top:6px;right:6px;background:var(--accent);color:#08080f;font-size:.58rem;font-weight:700;padding:2px 6px;border-radius:4px">DECK</div>`:""}
+      </div>
+      <div style="height:3px;background:${RARITY_BAR_COLOR[card.rarity]}"></div>
+      <div class="card-info">
+        <div class="rarity-badge ${RARITY_BADGE_CLASS[card.rarity]}">${RARITY_LABELS[card.rarity]}</div>
+        <div class="card-name-text">${card.name}</div>
+        <div class="card-power-preview">${card.power}</div>
+      </div>`;
+    el.onclick=()=>openCardModal(card);
+    grid.appendChild(el);
+  });
+}
+
+function filterCards(f,btn){
+  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  renderCardsGrid(f);
+}
+
+// ═══ CARD MODAL ═══
+function openCardModal(card){
+  currentCardModal=card;
+  document.getElementById("modal-img").innerHTML=`<span style="font-size:5rem">${card.emoji}</span>`;
+  document.getElementById("modal-name").textContent=card.name;
+  document.getElementById("modal-type").textContent=card.type+" · "+RARITY_LABELS[card.rarity];
+  document.getElementById("modal-power").textContent=card.power;
+  document.getElementById("modal-pts").textContent=card.pts;
+  document.getElementById("modal-trigger").textContent=card.trigger;
+  const rb=document.getElementById("modal-rarity-badge");
+  rb.className="rarity-badge "+RARITY_BADGE_CLASS[card.rarity];
+  rb.textContent=RARITY_LABELS[card.rarity];
+  updateDeckBtn(card);
+  document.getElementById("card-modal").classList.add("open");
+}
+
+function updateDeckBtn(card){
+  if(!currentUser)return;
+  const btn=document.getElementById("modal-deck-btn");
+  const owned=currentUser.collection.includes(card.id);
+  const inDeck=currentUser.deck.includes(card.id);
+  if(!owned){btn.textContent="🔒 Non possédée — Ouvre des packs";btn.style.color="var(--muted)";return}
+  if(inDeck){btn.textContent="✓ Retirer du deck";btn.style.color="var(--mufa)";btn.style.borderColor="rgba(196,48,72,.3)"}
+  else if(currentUser.deck.length>=5){btn.textContent="Deck complet (5/5)";btn.style.color="var(--muted)"}
+  else{btn.textContent="+ Ajouter au deck";btn.style.color="var(--accent)";btn.style.borderColor="rgba(232,184,74,.3)"}
+}
+
+function toggleDeck(){
+  if(!currentUser||!currentCardModal)return;
+  const card=currentCardModal;
+  if(!currentUser.collection.includes(card.id)){toast("Tu ne possèdes pas cette carte","toast-mufa");return}
+  const idx=currentUser.deck.indexOf(card.id);
+  if(idx>-1){currentUser.deck.splice(idx,1);toast("Carte retirée du deck")}
+  else if(currentUser.deck.length>=5){toast("Deck plein ! Retire une carte d'abord","toast-mufa");return}
+  else{currentUser.deck.push(card.id);toast("Carte ajoutée au deck !")}
+  saveUser();
+  updateDeckBtn(card);
+  renderCardsGrid(document.querySelector(".filter-btn.on")?.onclick?.toString().match(/'(\w+)'/)?.[1]||"all");
+  renderDashDeck();
+  renderMatchDeck();
+}
+
+function closeCardModal(){document.getElementById("card-modal").classList.remove("open")}
+document.getElementById("card-modal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeCardModal()});
+
+// ═══ PACK OPENER ═══
+const PACK_CONFIG={
+  decouverte:{name:"Pack Découverte",ico:"🎁",count:4,msg:"Bienvenue dans la Mufa ! 4 cartes pour commencer."},
+  standard:{name:"Pack Standard",ico:"📦",count:5,msg:"5 nouvelles cartes dans ta collection !"},
+  premium:{name:"Pack Mufa Premium",ico:"🔮",count:7,msg:"Pack premium ouvert ! De bonnes cartes t'attendent."},
+  san:{name:"Pack San",ico:"👑",count:8,msg:"Le pack ultime. Que la mufa soit avec toi."},
+};
+
+function openPackOpener(type){
+  if(!currentUser){goPage("register");return}
+  currentPackType=type;
+  const cfg=PACK_CONFIG[type];
+  document.getElementById("pack-label-name").textContent=cfg.name;
+  document.getElementById("pack-box-ico").textContent=cfg.ico;
+  document.getElementById("pack-stage-1").style.display="flex";
+  document.getElementById("pack-stage-2").style.display="none";
+  document.getElementById("pack-overlay").classList.add("open");
+}
+
+function revealPack(){
+  const cfg=PACK_CONFIG[currentPackType];
+  document.getElementById("pack-stage-1").style.display="none";
+  const s2=document.getElementById("pack-stage-2");
+  s2.style.display="flex";
+  document.getElementById("pack-msg").textContent=cfg.msg;
+  const row=document.getElementById("pack-cards-row");
+  row.innerHTML="";
+  const newCards=[];
+  for(let i=0;i<cfg.count;i++){
+    const card=CARDS_DATA[Math.floor(Math.random()*CARDS_DATA.length)];
+    newCards.push(card);
+    if(!currentUser.collection.includes(card.id))currentUser.collection.push(card.id);
+    const el=document.createElement("div");
+    el.className="pack-result-card";
+    el.dataset.r=card.rarity;
+    el.innerHTML=`<div class="prc-img">${card.emoji}</div><div class="prc-name">${card.name}</div>`;
+    row.appendChild(el);
+  }
+  newCards.forEach((_,i)=>setTimeout(()=>row.children[i].classList.add("revealed"),i*200+300));
+  saveUser();
+}
+
+function closePack(){
+  document.getElementById("pack-overlay").classList.remove("open");
+  renderCards();
+  renderDashDeck();
+}
+
+// ═══ LEADERBOARD ═══
+function renderLB(){
+  const body=document.getElementById("lb-body");
+  body.innerHTML="";
+  const data=[...LB_DATA];
+  if(currentUser) data.push({name:currentUser.pseudo+" (toi)",pts:currentUser.pts||0,deck:currentUser.deck.map(()=>"c"),isYou:true});
+  data.sort((a,b)=>b.pts-a.pts);
+  data.forEach((r,i)=>{
+    const rankClass=i===0?"rank-1":i===1?"rank-2":i===2?"rank-3":"";
+    const deck=r.deck.map(d=>`<div class="ldc ${d}">${d==="d"?"⚜":d==="l"?"★":d==="e"?"◆":d==="r"?"●":"·"}</div>`).join("");
+    const tr=document.createElement("tr");
+    if(r.isYou) tr.style.background="rgba(232,184,74,.05)";
+    tr.innerHTML=`<td class="lb-rank-cell ${rankClass}">${i+1}</td><td style="font-weight:${r.isYou?700:400};color:${r.isYou?"var(--accent)":"var(--text)"}">${r.name}</td><td><div class="lb-deck-mini">${deck}</div></td><td class="lb-pts-cell">${r.pts}</td>`;
+    body.appendChild(tr);
+  });
+}
+
+// ═══ TOAST ═══
+function toast(msg,cls="toast-info"){
+  const t=document.createElement("div");
+  t.className="toast "+cls;t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2800);
+}
+
+// ═══ INIT ═══
+startCountdown();
+const session=getSession();
+if(session){currentUser=session;afterLogin();}
+else{showGuestNav();}
+
+// Keyboard: Escape closes modals
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    closeCardModal();
+    document.getElementById("pack-overlay").classList.remove("open");
+  }
+});
+</script>
+</body>
+</html>
